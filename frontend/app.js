@@ -88,9 +88,10 @@ export class App {
         $statsNumberOfStates,
         $statsModalMessage,
     );
+    /** @readonly */
     #historyUI = new HistoryUI($historyBody);
     /** @readonly */
-    $libraryUI = new LibraryUI();
+    #libraryUI = new LibraryUI();
     /** @readonly */
     #valve;
     /**
@@ -106,7 +107,7 @@ export class App {
             this.run(value);
         }, { frequency: DEFAULT_FREQUENCY });
 
-        this.$libraryUI.initialize();
+        this.#libraryUI.initialize();
     }
 
     /**
@@ -188,7 +189,7 @@ export class App {
         this.#setUpUnary();
         this.#setUpBinary();
         this.#setUpStats();
-        this.#setupHistory();
+        this.#setUpHistory();
         initializeBreakpointSelect(
             $breakpointSelect,
             this.#machine,
@@ -252,7 +253,7 @@ export class App {
         this.#valve.reset();
 
         try {
-            const libraryFiles = this.$libraryUI.getFiles();
+            const libraryFiles = this.#libraryUI.getFiles();
             this.#machine = Machine.fromString($input.value, libraryFiles, {
                 enableBinaryOptimization: $enableBinaryOptimization.checked,
                 historyCapacity: parseInt($historyCapacity.value, 10),
@@ -365,7 +366,7 @@ export class App {
         }
     }
 
-    #setupHistory() {
+    #setUpHistory() {
         const machine = this.#machine;
         if (machine === undefined) {
             this.#historyUI.initialize(0);
