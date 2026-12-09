@@ -6,8 +6,7 @@ import { U_TDEC } from "../action_consts/UReg_consts.js";
 import { AddAction } from "../actions/AddAction.js";
 import { BRegAction } from "../actions/BRegAction.js";
 import { URegAction } from "../actions/URegAction.js";
-import { CompiledCommand } from "../compile.js";
-import { NopAction } from "../exports.js";
+import { NopAction } from "../actions/NopAction.js";
 
 // binary addition
 // MULA16 is input state and MULA20 is output state
@@ -22,11 +21,11 @@ import { NopAction } from "../exports.js";
 // [State 3] MULA19;  NZ; MULA19; SET B1, NOP
 
 /**
- * @typedef {{ state0: number, state1: number, state2: number, state3: number, inputBReg: string, outputBReg: string, allocNumUReg: string, inputState: number, outputState: number }} BinaryAddOptimizeResult
+ * @typedef {{ state0: number, state1: number, state2: number, state3: number, inputBReg: string, outputBReg: string, allocNumUReg: string, outputState: number }} BinaryAddOptimizeResult
  */
 
 /**
- * @param {CompiledCommand[]} compiledCommands
+ * @param {import("../compile.js").CompiledCommand[]} compiledCommands
  * @returns {BinaryAddOptimizeResult[]}
  */
 export function optimizeBinaryAddPass(compiledCommands) {
@@ -43,7 +42,6 @@ export function optimizeBinaryAddPass(compiledCommands) {
         if (!(s0ZAction instanceof BRegAction && s0ZAction.op === B_TDEC)) {
             continue;
         }
-        const inputState = i;
         const outputState = s0.z.nextState;
 
         const inputBReg = s0ZAction.regNumber;
@@ -71,6 +69,7 @@ export function optimizeBinaryAddPass(compiledCommands) {
             continue;
         }
         const outputBReg = s1ZAction.regNumber;
+        if (inputBReg === outputBReg) continue;
         const s2Idx = s1.z.nextState;
 
         // [State 1] MULA17;  NZ; MULA18; READ B1, SET B3, ADD A1
@@ -156,13 +155,13 @@ export function optimizeBinaryAddPass(compiledCommands) {
         // [State 3] MULA19;  NZ; MULA19; SET B1, NOP
         if (s3.nz.nextState !== s3Idx) continue;
         const s3NzActions = s3.nz.command.actions;
-        const setActions = s3NzActions.filter((a) =>
+        if (s3NzActions.length !== 2) continue;
+        const hasSetAction = s3NzActions.some((a) =>
             a instanceof BRegAction && a.op === B_SET &&
             a.regNumber === outputBReg
         );
-        if (setActions.length !== 1) continue;
-        const nopActions = s3NzActions.filter((a) => a instanceof NopAction);
-        if (setActions.length + nopActions.length !== s3NzActions.length) {
+        const hasNopAction = s3NzActions.some((a) => a instanceof NopAction);
+        if (!hasSetAction || !hasNopAction) {
             continue;
         }
 
@@ -174,7 +173,6 @@ export function optimizeBinaryAddPass(compiledCommands) {
             inputBReg,
             outputBReg,
             allocNumUReg,
-            inputState,
             outputState,
         });
     }

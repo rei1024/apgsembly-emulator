@@ -499,7 +499,7 @@ test("Machine PI Calculator steps", () => {
             index,
             stepCount: machine.stepCount,
             binaryOptimized:
-                machine.getNextCommand()?.binaryaAddOptimization != null,
+                machine.getNextCommand()?.binaryAddOptimization != null,
             currentState: machine.getNextCommand().command.pretty(),
             prevOutput: machine.prevOutput,
             // FIXME: if large causes out of memory

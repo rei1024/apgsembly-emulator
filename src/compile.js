@@ -111,7 +111,7 @@ export class CompiledCommandWithNextState {
          *
          * @type {undefined | import("./optimize/binary-optimize.js").BinaryAddOptimizeResult}
          */
-        this.binaryaAddOptimization = undefined;
+        this.binaryAddOptimization = undefined;
     }
 }
 
@@ -257,11 +257,11 @@ export const commandsToLookupTable = (commands) => {
 
     const binaryAddOptimizeResults = optimizeBinaryAddPass(lookup);
     for (const r of binaryAddOptimizeResults) {
-        const c = lookup[r.inputState];
+        const c = lookup[r.state0];
         if (c === undefined || c.nz === undefined) {
             return internalError();
         }
-        c.nz.binaryaAddOptimization = r;
+        c.nz.binaryAddOptimization = r;
     }
 
     const stateNames = [...stateMap.keys()];

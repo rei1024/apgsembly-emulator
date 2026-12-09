@@ -510,17 +510,25 @@ export class Machine {
                 }
             } else if (
                 enableBinaryOptimization &&
-                compiledCommand.binaryaAddOptimization
+                compiledCommand.binaryAddOptimization
             ) {
                 const num = n - i;
                 const result = this._internalExecBinaryAdd(
-                    compiledCommand.binaryaAddOptimization,
+                    compiledCommand.binaryAddOptimization,
                     breakpointIndex,
                     num,
                 );
 
                 if (result.type === "executed") {
                     i += result.count - 1; // i++しているため1減らす
+                    if (
+                        hasBreakpoint &&
+                        this.currentStateIndex === breakpointIndex &&
+                        (breakpointInputValue === -1 ||
+                            breakpointInputValue === this.prevOutput)
+                    ) {
+                        return "Stop";
+                    }
                     continue;
                 }
                 // for "cant-execute", do normal execution, and it will stop at the breakpoint if needed
