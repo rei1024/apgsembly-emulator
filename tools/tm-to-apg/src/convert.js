@@ -3,7 +3,10 @@
 import { formatAPGsembly } from "../../../src/exports.js";
 import { BLANK_SYMBOL, isHaltState } from "./Line.js";
 import { TMMap } from "./TMMap.js";
-import { reduceTMMapTo2Symbols } from "./reduce.js";
+import {
+    formatReductionComments,
+    reduceTMMapTo2SymbolsWithInfo,
+} from "./reduce.js";
 
 const NEG_TAPE = "B0";
 const POS_TAPE = "B1";
@@ -83,17 +86,29 @@ export function convert(tmMap) {
     );
 
     if (otherSymbols.length > 1) {
-        tmMap = reduceTMMapTo2Symbols(tmMap, firstState);
-        const reducedStateCount =
-            tmMap.states.filter((s) => !isHaltState(s)).length;
-        array.push(
-            `# Reduced: ${reducedStateCount} states, 2 symbols`,
-        );
+        const reduced = reduceTMMapTo2SymbolsWithInfo(tmMap, firstState);
+        if (reduced !== undefined) {
+            tmMap = reduced.tmMap;
+            const reducedStateCount =
+                tmMap.states.filter((s) => !isHaltState(s)).length;
+            array.push(
+                `# Reduced: ${reducedStateCount} states, 2 symbols`,
+            );
+            array.push(
+                ...formatReductionComments(
+                    reduced.bitWidth,
+                    reduced.symbolToCode,
+                ),
+            );
+        }
     }
 
     const reducedOtherSymbols = tmMap.symbols.filter((x) => x !== BLANK_SYMBOL);
     const otherSymbol = reducedOtherSymbols[0] ?? "1";
 
+    array.push(``);
+    array.push(`# State    Input    Next state    Actions`);
+    array.push(`# ---------------------------------------`);
     array.push(`INITIAL; ZZ; ${firstState}__CHECK_SYMBOL_1; NOP`);
 
     for (const state of tmMap.states) {

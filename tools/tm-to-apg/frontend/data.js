@@ -11,7 +11,11 @@ export const bb3 = `; 3-state busy beaver
 2 _ 1 l 2
 2 1 1 l 0`;
 
+/**
+ * From https://morphett.info/turing/turing.html
+ */
 export const bb4 = `; 4-state busy beaver
+; From https://morphett.info/turing/turing.html
 ; When run with blank input, prints a number of 1's then halts.
 ; See, eg, http://en.wikipedia.org/wiki/Busy_beaver for background on the busy beaver problem.
 
@@ -61,6 +65,17 @@ export const maybeBB6 = `; 6-state busy beaver?
 
 export const bb5Std = `1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA`;
 
+export const bb23 = `; 2-state 3-symbol busy beaver: BB(2, 3)
+; <current state> <current symbol> <new symbol> <direction> <new state>
+0 _ 1 r 1
+0 1 2 l 1
+0 2 1 r halt
+1 _ 2 l 0
+1 1 2 r 1
+1 2 1 l 1`;
+
+export const bb23Std = `1RB2LB1RZ_2LA2RB1LB`;
+
 /**
  * @type {{
     name: string;
@@ -87,5 +102,13 @@ export const list = [
     {
         name: "BB(5) Standard text format",
         prog: bb5Std,
+    },
+    {
+        name: "BB(2, 3) (3 symbols)",
+        prog: bb23,
+    },
+    {
+        name: "BB(2, 3) Standard text format (3 symbols)",
+        prog: bb23Std,
     },
 ];

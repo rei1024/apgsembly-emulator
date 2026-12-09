@@ -88,8 +88,6 @@ $generate.addEventListener("click", () => {
     $copy.disabled = false;
     const header = [
         `#COMPONENTS NOP,HALT,U0-1,B0-1`,
-        `# State    Input    Next state    Actions`,
-        `# ---------------------------------------`,
     ];
 
     $output.value = [

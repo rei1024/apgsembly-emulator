@@ -1,7 +1,10 @@
 // @ts-check
 
 import { formatAPGsembly } from "../../../../src/exports.js";
-import { reduceStdTo2Symbols } from "../reduce.js";
+import {
+    formatReductionComments,
+    reduceStdTo2SymbolsWithInfo,
+} from "../reduce.js";
 
 const NEG_TAPE = "B0";
 const POS_TAPE = "B1";
@@ -79,10 +82,19 @@ export function convertStd(map) {
     );
 
     if (symbolCount > 2) {
-        map = reduceStdTo2Symbols(map);
-        array.push(
-            `# Reduced: ${map.size} states, 2 symbols`,
-        );
+        const reduced = reduceStdTo2SymbolsWithInfo(map);
+        if (reduced !== undefined) {
+            map = reduced.map;
+            array.push(
+                `# Reduced: ${map.size} states, 2 symbols`,
+            );
+            array.push(
+                ...formatReductionComments(
+                    reduced.bitWidth,
+                    reduced.symbolToCode,
+                ),
+            );
+        }
     }
 
     const BLANK_SYMBOL = "0";
@@ -93,6 +105,9 @@ export function convertStd(map) {
 
     const HALT_STATE = "_HALT_";
 
+    array.push(``);
+    array.push(`# State    Input    Next state    Actions`);
+    array.push(`# ---------------------------------------`);
     array.push(`INITIAL; ZZ; ${firstState}__CHECK_SYMBOL_1; NOP`);
 
     /**

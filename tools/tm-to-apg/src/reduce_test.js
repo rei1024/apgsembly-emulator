@@ -10,6 +10,7 @@ import { convert } from "./convert.js";
 import { reduceStdTo2Symbols, reduceTMMapTo2Symbols } from "./reduce.js";
 import { parseStdFormat } from "./std-format/std-format-parser.js";
 import { convertStd } from "./std-format/convert-std.js";
+import { bb23, bb23Std } from "../frontend/data.js";
 
 /**
  * Simulate a Morphett-format TMMap directly and return non-blank cells.
@@ -360,6 +361,16 @@ test("output comments include state/symbol counts before and after reduction", (
         apg3.includes(`# Reduced: ${reducedStates3} states, 2 symbols`),
         true,
     );
+    assertEquals(
+        apg3.includes(
+            "# Reduction: each cell is encoded as 2 bits (MSB first, blank=00)",
+        ),
+        true,
+    );
+    assertEquals(
+        apg3.includes("# Symbol encoding: _=00, 2=01, 1=10"),
+        true,
+    );
 
     // 2-symbol Standard text format (no reduction)
     const std2 = parseStdFormat("1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA");
@@ -384,4 +395,40 @@ test("output comments include state/symbol counts before and after reduction", (
         stdApg3.includes(`# Reduced: ${reducedStd3.size} states, 2 symbols`),
         true,
     );
+    assertEquals(
+        stdApg3.includes(
+            "# Reduction: each cell is encoded as 2 bits (MSB first, blank=00)",
+        ),
+        true,
+    );
+    assertEquals(
+        stdApg3.includes("# Symbol encoding: 0=00, 1=01, 2=10"),
+        true,
+    );
+});
+
+test("example BB(2, 3) in Morphett and Standard text format match", () => {
+    const tm = TM.parse(bb23);
+    if (tm instanceof Error) throw tm;
+    const tmMap = TMMap.fromTM(tm);
+    if (tmMap instanceof Error) throw tmMap;
+    const apg = convert(tmMap);
+    if (apg instanceof Error) throw apg;
+
+    const machine = runAPGsembly(apg);
+    const orderedSymbols = [
+        BLANK_SYMBOL,
+        ...tmMap.symbols.filter((s) => s !== BLANK_SYMBOL),
+    ];
+    const actualTape = decodeAPGsemblyTape(machine, orderedSymbols);
+    const expected = simulateMorphett(tmMap);
+
+    assertEquals(expected.steps, 38);
+    assertEquals(expected.tape.size, 9);
+    assertTapeEquals(actualTape, expected.tape);
+
+    const std = parseStdFormat(bb23Std);
+    const stdExpected = simulateStd(std);
+    assertEquals(stdExpected.steps, 38);
+    assertEquals(stdExpected.tape.size, 9);
 });

@@ -348,16 +348,35 @@ export function reduceTo2Symbols(input) {
 }
 
 /**
- * Reduce a Morphett-format TMMap with 3 or more symbols into a 2-symbol TMMap.
+ * Format APGsembly comments explaining the 2-symbol reduction encoding.
+ *
+ * @param {number} bitWidth
+ * @param {ReadonlyMap<string, string>} symbolToCode
+ * @returns {string[]}
+ */
+export function formatReductionComments(bitWidth, symbolToCode) {
+    const entries = [...symbolToCode.entries()]
+        .map(([sym, code]) => `${sym}=${code}`)
+        .join(", ");
+    const blankBits = "0".repeat(bitWidth);
+    return [
+        `# Reduction: each cell is encoded as ${bitWidth} bits (MSB first, blank=${blankBits})`,
+        `# Symbol encoding: ${entries}`,
+    ];
+}
+
+/**
+ * Reduce a Morphett-format TMMap with 3 or more symbols into a 2-symbol TMMap,
+ * returning both the reduced TMMap and the encoding metadata.
  *
  * @param {TMMap} tmMap
  * @param {string} [firstState="0"]
- * @returns {TMMap}
+ * @returns {{ tmMap: TMMap, bitWidth: number, symbolToCode: Map<string, string> } | undefined}
  */
-export function reduceTMMapTo2Symbols(tmMap, firstState = "0") {
+export function reduceTMMapTo2SymbolsWithInfo(tmMap, firstState = "0") {
     const otherSymbols = tmMap.symbols.filter((s) => s !== BLANK_SYMBOL);
     if (otherSymbols.length <= 1) {
-        return tmMap;
+        return undefined;
     }
 
     const reduced = reduceTo2Symbols({
@@ -428,7 +447,22 @@ export function reduceTMMapTo2Symbols(tmMap, firstState = "0") {
         map.set(state, lineMap);
     }
 
-    return new TMMap(map, reduced.states, [ZERO, ONE]);
+    return {
+        tmMap: new TMMap(map, reduced.states, [ZERO, ONE]),
+        bitWidth: reduced.bitWidth,
+        symbolToCode: reduced.symbolToCode,
+    };
+}
+
+/**
+ * Reduce a Morphett-format TMMap with 3 or more symbols into a 2-symbol TMMap.
+ *
+ * @param {TMMap} tmMap
+ * @param {string} [firstState="0"]
+ * @returns {TMMap}
+ */
+export function reduceTMMapTo2Symbols(tmMap, firstState = "0") {
+    return reduceTMMapTo2SymbolsWithInfo(tmMap, firstState)?.tmMap ?? tmMap;
 }
 
 /**
@@ -437,17 +471,17 @@ export function reduceTMMapTo2Symbols(tmMap, firstState = "0") {
 
 /**
  * Reduce a bbchallenge Standard-text-format TM map with 3 or more symbols
- * into an equivalent 2-symbol TM map.
+ * into an equivalent 2-symbol TM map, returning both the reduced map and encoding metadata.
  *
  * @param {Map<string, Map<string, StdNext>>} stdMap
- * @returns {Map<string, Map<string, StdNext>>}
+ * @returns {{ map: Map<string, Map<string, StdNext>>, bitWidth: number, symbolToCode: Map<string, string> } | undefined}
  */
-export function reduceStdTo2Symbols(stdMap) {
+export function reduceStdTo2SymbolsWithInfo(stdMap) {
     const firstState = "A";
     const BLANK = "0";
     const firstRow = stdMap.get(firstState);
     if (firstRow === undefined || firstRow.size <= 2) {
-        return stdMap;
+        return undefined;
     }
 
     const states = [...stdMap.keys()];
@@ -513,5 +547,20 @@ export function reduceStdTo2Symbols(stdMap) {
         out.set(state, row);
     }
 
-    return out;
+    return {
+        map: out,
+        bitWidth: reduced.bitWidth,
+        symbolToCode: reduced.symbolToCode,
+    };
+}
+
+/**
+ * Reduce a bbchallenge Standard-text-format TM map with 3 or more symbols
+ * into an equivalent 2-symbol TM map.
+ *
+ * @param {Map<string, Map<string, StdNext>>} stdMap
+ * @returns {Map<string, Map<string, StdNext>>}
+ */
+export function reduceStdTo2Symbols(stdMap) {
+    return reduceStdTo2SymbolsWithInfo(stdMap)?.map ?? stdMap;
 }
