@@ -3,6 +3,7 @@
 import { formatAPGsembly } from "../../../src/exports.js";
 import { BLANK_SYMBOL, isHaltState } from "./Line.js";
 import { TMMap } from "./TMMap.js";
+import { reduceTMMapTo2Symbols } from "./reduce.js";
 
 const NEG_TAPE = "B0";
 const POS_TAPE = "B1";
@@ -66,23 +67,32 @@ export function convert(tmMap) {
      */
     const array = [];
 
-    if (tmMap.symbols.length > 2) {
-        return Error("only works with 2 symbols");
-    }
-
-    const otherSymbols = tmMap.symbols.filter((x) => x !== BLANK_SYMBOL);
-
-    if (otherSymbols.length > 1) {
-        return Error("only works with 2 symbols");
-    }
-
-    const otherSymbol = otherSymbols[0] ?? "1";
-
     const firstState = "0";
 
     if (tmMap.map.get(firstState) === undefined) {
         return Error(`does not contain state "${firstState}"`);
     }
+
+    const originalStateCount =
+        tmMap.states.filter((s) => !isHaltState(s)).length;
+    const otherSymbols = tmMap.symbols.filter((x) => x !== BLANK_SYMBOL);
+    const originalSymbolCount = otherSymbols.length + 1;
+
+    array.push(
+        `# Turing machine: ${originalStateCount} states, ${originalSymbolCount} symbols`,
+    );
+
+    if (otherSymbols.length > 1) {
+        tmMap = reduceTMMapTo2Symbols(tmMap, firstState);
+        const reducedStateCount =
+            tmMap.states.filter((s) => !isHaltState(s)).length;
+        array.push(
+            `# Reduced: ${reducedStateCount} states, 2 symbols`,
+        );
+    }
+
+    const reducedOtherSymbols = tmMap.symbols.filter((x) => x !== BLANK_SYMBOL);
+    const otherSymbol = reducedOtherSymbols[0] ?? "1";
 
     array.push(`INITIAL; ZZ; ${firstState}__CHECK_SYMBOL_1; NOP`);
 
@@ -121,40 +131,40 @@ export function convert(tmMap) {
             // 書き込み
             if (blankLine === undefined) {
                 array.push(
-                    `${state}__Z_WRITE_SYMBOL_1; Z;  ${state}__Z_WRITE_SYMBOL_1; HALT`,
-                );
-                continue;
-            }
-            if (
-                blankLine.newSymbol === undefined ||
-                blankLine.newSymbol === BLANK_SYMBOL
-            ) {
-                // 空白
-                array.push(
-                    `${state}__Z_WRITE_SYMBOL_1; *;  ${state}__Z_MOVE_1; NOP`,
+                    `${state}__Z_WRITE_SYMBOL_1; *;  ${state}__Z_WRITE_SYMBOL_1; HALT`,
                 );
             } else {
-                // 書き込む
-                array.push(
-                    `${state}__Z_WRITE_SYMBOL_1; *;  ${state}__Z_WRITE_SYMBOL_2; TDEC U0`,
-                );
-                array.push(
-                    `${state}__Z_WRITE_SYMBOL_2; Z;  ${state}__Z_MOVE_1; SET ${POS_TAPE}, NOP`,
-                );
-                array.push(
-                    `${state}__Z_WRITE_SYMBOL_2; NZ; ${state}__Z_MOVE_1; INC U0, SET ${NEG_TAPE}, NOP`,
-                );
-            }
-            direction(array, "Z", state, blankLine.direction);
-            // 遷移
-            if (blankLine.newState === undefined) {
-                array.push(
-                    `${state}__Z_FINISH_1; *; ${state}__CHECK_SYMBOL_1; NOP`,
-                );
-            } else {
-                array.push(
-                    `${state}__Z_FINISH_1; *; ${blankLine.newState}__CHECK_SYMBOL_1; NOP`,
-                );
+                if (
+                    blankLine.newSymbol === undefined ||
+                    blankLine.newSymbol === BLANK_SYMBOL
+                ) {
+                    // 空白
+                    array.push(
+                        `${state}__Z_WRITE_SYMBOL_1; *;  ${state}__Z_MOVE_1; NOP`,
+                    );
+                } else {
+                    // 書き込む
+                    array.push(
+                        `${state}__Z_WRITE_SYMBOL_1; *;  ${state}__Z_WRITE_SYMBOL_2; TDEC U0`,
+                    );
+                    array.push(
+                        `${state}__Z_WRITE_SYMBOL_2; Z;  ${state}__Z_MOVE_1; SET ${POS_TAPE}, NOP`,
+                    );
+                    array.push(
+                        `${state}__Z_WRITE_SYMBOL_2; NZ; ${state}__Z_MOVE_1; INC U0, SET ${NEG_TAPE}, NOP`,
+                    );
+                }
+                direction(array, "Z", state, blankLine.direction);
+                // 遷移
+                if (blankLine.newState === undefined) {
+                    array.push(
+                        `${state}__Z_FINISH_1; *; ${state}__CHECK_SYMBOL_1; NOP`,
+                    );
+                } else {
+                    array.push(
+                        `${state}__Z_FINISH_1; *; ${blankLine.newState}__CHECK_SYMBOL_1; NOP`,
+                    );
+                }
             }
         }
 

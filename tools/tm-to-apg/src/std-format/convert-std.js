@@ -1,6 +1,7 @@
 // @ts-check
 
 import { formatAPGsembly } from "../../../../src/exports.js";
+import { reduceStdTo2Symbols } from "../reduce.js";
 
 const NEG_TAPE = "B0";
 const POS_TAPE = "B1";
@@ -67,8 +68,21 @@ export function convertStd(map) {
         return Error("empty machine");
     }
 
-    if ((map.get("A")?.size ?? 0) != 2) {
-        return Error("only works with 2 symbols");
+    const symbolCount = map.get("A")?.size ?? 0;
+    if (symbolCount < 2) {
+        return Error("needs at least 2 symbols");
+    }
+
+    const originalStateCount = map.size;
+    array.push(
+        `# Turing machine: ${originalStateCount} states, ${symbolCount} symbols`,
+    );
+
+    if (symbolCount > 2) {
+        map = reduceStdTo2Symbols(map);
+        array.push(
+            `# Reduced: ${map.size} states, 2 symbols`,
+        );
     }
 
     const BLANK_SYMBOL = "0";
@@ -85,8 +99,7 @@ export function convertStd(map) {
      * @param {string} s
      */
     function isHaltState(s) {
-        // TODO: 正確にする
-        return s === "Z" || s === "H";
+        return s === "Z" || !map.has(s);
     }
     for (const [state, nextMap] of map) {
         // TODO: 正確にする
@@ -122,7 +135,7 @@ export function convertStd(map) {
         {
             const blankLine = nextMap.get(BLANK_SYMBOL);
             // 書き込み
-            if (blankLine == null || isHaltState(blankLine.nextState)) {
+            if (blankLine == null) {
                 array.push(
                     `${state}__Z_WRITE_SYMBOL_1; *; ${HALT_STATE}; NOP`,
                 );
@@ -148,8 +161,11 @@ export function convertStd(map) {
                 }
                 direction(array, "Z", state, blankLine.direction);
                 // 遷移
+                const nextState = isHaltState(blankLine.nextState)
+                    ? HALT_STATE
+                    : `${blankLine.nextState}__CHECK_SYMBOL_1`;
                 array.push(
-                    `${state}__Z_FINISH_1; *; ${blankLine.nextState}__CHECK_SYMBOL_1; NOP`,
+                    `${state}__Z_FINISH_1; *; ${nextState}; NOP`,
                 );
             }
         }
@@ -157,7 +173,7 @@ export function convertStd(map) {
         // 空白でない場合
         {
             const otherLine = nextMap.get(otherSymbol);
-            if (otherLine == null || isHaltState(otherLine.nextState)) {
+            if (otherLine == null) {
                 array.push(
                     `${state}__NZ_WRITE_SYMBOL_1; *; ${HALT_STATE}; NOP`,
                 );
@@ -181,8 +197,11 @@ export function convertStd(map) {
                 }
                 direction(array, "NZ", state, otherLine.direction);
                 // 遷移
+                const nextState = isHaltState(otherLine.nextState)
+                    ? HALT_STATE
+                    : `${otherLine.nextState}__CHECK_SYMBOL_1`;
                 array.push(
-                    `${state}__NZ_FINISH_1; *; ${otherLine.nextState}__CHECK_SYMBOL_1; NOP`,
+                    `${state}__NZ_FINISH_1; *; ${nextState}; NOP`,
                 );
             }
         }

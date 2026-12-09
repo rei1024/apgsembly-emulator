@@ -49,8 +49,11 @@ function integration(input) {
 
         try {
             const std = parseStdFormat(inputTrim);
-            return `# Standard text format: ${inputTrim}\n` +
-                convertStd(std);
+            const apg = convertStd(std);
+            if (apg instanceof Error) {
+                return apg;
+            }
+            return `# Standard text format: ${inputTrim}\n` + apg;
         } catch (error) {
             if (error instanceof SyntaxError) {
                 return new Error(tm.message + "\n" + error.message);
