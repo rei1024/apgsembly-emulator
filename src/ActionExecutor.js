@@ -28,7 +28,7 @@ import { B2D_KIND_PRINTER, B2D_READ } from "./action_consts/B2D_consts.js";
  * @returns {never}
  */
 const throwNotFound = (type, regNum) => {
-    throw Error(`Register ${type}${regNum} is not found.`);
+    throw Error(`Register ${type}${regNum} not found.`);
 };
 
 const parseNum = Number.parseInt;
@@ -207,7 +207,7 @@ export class ActionExecutor {
         } else if (action instanceof B2DAction) {
             if (action.kind === B2D_KIND_PRINTER) {
                 if (action.op === B2D_READ) {
-                    throw Error("PRINTER component cannot READ");
+                    throw Error("The PRINTER component does not support READ");
                 }
                 return this.matrixPrinter.action(action);
             } else {

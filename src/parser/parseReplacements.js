@@ -15,12 +15,12 @@ export function parseReplacements(replacementsMapString, line, src, key) {
     if (!replacementsMapString.startsWith("{")) {
         return `Invalid line "${src}"${
             lineNumberMessage(line)
-        }. ${key} replacements does not start with "{"`;
+        }. ${key} replacements must start with "{"`;
     }
     if (!replacementsMapString.endsWith("}")) {
         return `Invalid line "${src}"${
             lineNumberMessage(line)
-        }. ${key} replacements does not end with "}"`;
+        }. ${key} replacements must end with "}"`;
     }
 
     try {
@@ -33,7 +33,7 @@ export function parseReplacements(replacementsMapString, line, src, key) {
                     throw new Error(
                         `Invalid line "${src}"${
                             lineNumberMessage(line)
-                        }. #DEFINE invalid replacements`,
+                        }. Invalid ${key} replacements`,
                     );
                 }
                 return {

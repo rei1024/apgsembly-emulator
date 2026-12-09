@@ -99,18 +99,18 @@ export class ProgramLines {
             if (line instanceof Define) {
                 if (activeTemplateName != null) {
                     // TODO: line number
-                    return `#DEFINE needs #ENDDEF ${line.pretty()}`;
+                    return `#DEFINE without matching #ENDDEF: ${line.pretty()}`;
                 }
                 activeTemplateName = line.name;
                 if (templates.has(activeTemplateName)) {
-                    return `#DEFINE duplicate template name ${line.pretty()}`;
+                    return `Duplicate template name in #DEFINE: ${line.pretty()}`;
                 }
                 templates.set(activeTemplateName, {
                     defaultReplacements: line.defaultReplacements,
                     lines: [],
                 });
             } else if (line instanceof Enddef) {
-                return `#ENDDEF needs #DEFINE ${line.pretty()}`;
+                return `#ENDDEF without matching #DEFINE: ${line.pretty()}`;
             } else if (line instanceof ProgramLine) {
                 programLines.push(line);
             } else if (typeof line === "string") {
@@ -121,7 +121,7 @@ export class ProgramLines {
         }
 
         if (activeTemplateName != null) {
-            errors.push(`#DEFINE needs #ENDDEF. "${activeTemplateName}"`);
+            errors.push(`#DEFINE without matching #ENDDEF: "${activeTemplateName}"`);
         }
 
         if (errors.length > 0) {

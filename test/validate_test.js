@@ -27,8 +27,8 @@ test("validateAll", () => {
                 ],
             }),
         ]),
-        `Duplicated actions "INC U0" in "INITIAL; ZZ; A0; INC U0, INC U0, NOP"
-Actions "INC U0" and "INC U0" use same component in "INITIAL; ZZ; A0; INC U0, INC U0, NOP"`,
+        `Duplicate action "INC U0" in "INITIAL; ZZ; A0; INC U0, INC U0, NOP"
+Actions "INC U0" and "INC U0" use the same component in "INITIAL; ZZ; A0; INC U0, INC U0, NOP"`,
     );
 });
 
@@ -56,7 +56,7 @@ test("validateNoSameComponent NOP NOP", () => {
     );
     assertEquals(
         err,
-        `Actions "NOP" and "NOP" use same component in "INITIAL; ZZ; A0; NOP, NOP"`,
+        `Actions "NOP" and "NOP" use the same component in "INITIAL; ZZ; A0; NOP, NOP"`,
     );
 });
 
@@ -77,7 +77,7 @@ test("validateZAndNZ ZZ and NZ", () => {
     ]);
     assertEquals(
         err,
-        [`Need Z line followed by NZ line in "A0; ZZ; A0; NOP"`],
+        [`A Z line must be followed by an NZ line in "A0; ZZ; A0; NOP"`],
     );
 });
 
@@ -100,7 +100,7 @@ test("validateZAndNZ Z", () => {
     ]);
     assertEquals(
         err,
-        ['Need Z line followed by NZ line in "INITIAL; Z;  A0; NOP"'],
+        ['A Z line must be followed by an NZ line in "INITIAL; Z;  A0; NOP"'],
     );
 });
 
@@ -115,7 +115,7 @@ test("validateNoDuplicatedAction NOP NOP", () => {
     );
     assertEquals(
         err,
-        `Duplicated actions "NOP" in "INITIAL; ZZ; A0; NOP, NOP"`,
+        `Duplicate action "NOP" in "INITIAL; ZZ; A0; NOP, NOP"`,
     );
 });
 
@@ -130,6 +130,6 @@ test("validateNoDuplicatedAction NOP, OUTPUT 1, NOP", () => {
     );
     assertEquals(
         err,
-        `Duplicated actions "NOP" in "INITIAL; ZZ; A0; NOP, OUTPUT 1, NOP"`,
+        `Duplicate action "NOP" in "INITIAL; ZZ; A0; NOP, OUTPUT 1, NOP"`,
     );
 });

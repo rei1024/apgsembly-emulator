@@ -106,7 +106,7 @@ export class LegacyTReg {
             bits[pointer] = -1;
             return 1;
         } else if (bit === -1) {
-            throw Error("Error: reading empty space of T register");
+            throw Error("Cannot read an empty cell of a T register");
         } else {
             return internalError();
         }
@@ -121,7 +121,7 @@ export class LegacyTReg {
         if (this.bits[pointer] === -1) {
             this.bits[pointer] = 1;
         } else {
-            throw Error("Error: SET to nonempty bit");
+            throw Error("Cannot SET a non-empty bit");
         }
     }
 
@@ -134,7 +134,7 @@ export class LegacyTReg {
         if (this.bits[pointer] === -1) {
             this.bits[pointer] = 0;
         } else {
-            throw Error("Error: RESET to nonempty bit");
+            throw Error("Cannot RESET a non-empty bit");
         }
     }
 }

@@ -14,7 +14,7 @@ export function parseRegistersHeader(registersHeader) {
     try {
         parsed = JSON.parse(str);
     } catch (_e) {
-        throw new Error(`Invalid #REGISTERS: is not a valid JSON: "${str}"`);
+        throw new Error(`Invalid #REGISTERS: not valid JSON: "${str}"`);
     }
     if (parsed === null || typeof parsed !== "object") {
         throw new Error(`Invalid #REGISTERS: "${str}" is not an object`);

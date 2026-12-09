@@ -139,7 +139,7 @@ export class CompiledCommand {
  */
 const throwDuplicated = (oldCommand, command) => {
     throw Error(
-        `Duplicated command: "${oldCommand.pretty()}" and "${command.pretty()}"${
+        `Duplicate command: "${oldCommand.pretty()}" and "${command.pretty()}"${
             addLineNumber(command)
         }`,
     );

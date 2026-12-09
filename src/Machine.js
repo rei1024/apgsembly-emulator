@@ -215,7 +215,7 @@ export class Machine {
     getCurrentState() {
         const name = this.stateNames[this.currentStateIndex];
         if (name === undefined) {
-            return error("State name is not found");
+            return error("State name not found");
         }
         return name;
     }
@@ -245,7 +245,7 @@ export class Machine {
 
         if (compiledCommand === undefined) {
             return error(
-                `Internal Error: command is not found: ` +
+                `Internal Error: command not found: ` +
                     `Current state index: ${stateIndex}`,
             );
         }
@@ -262,7 +262,7 @@ export class Machine {
         }
 
         return error(
-            "Next command is not found: Current state = " +
+            "Next command not found: Current state = " +
                 this.getCurrentState() + ", output = " +
                 this.getPreviousOutput(),
         );
@@ -279,7 +279,7 @@ export class Machine {
 
         if (compiledCommand === undefined) {
             return error(
-                `Internal Error: Next command is not found: ` +
+                `Internal Error: Next command not found: ` +
                     `Current state index: ${currentStateIndex}`,
             );
         }
@@ -299,7 +299,7 @@ export class Machine {
         }
 
         return error(
-            "Next command is not found: Current state = " +
+            "Next command not found: Current state = " +
                 this.getCurrentState() + ", output = " +
                 this.getPreviousOutput(),
         );

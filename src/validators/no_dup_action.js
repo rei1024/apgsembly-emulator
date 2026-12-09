@@ -20,7 +20,7 @@ export const validateNoDuplicatedActionCommand = (command) => {
         const act1 = actionStrs[i];
         const act2 = actionStrs[i + 1];
         if (act1 === act2) {
-            return `Duplicated actions "${act1}" in ${
+            return `Duplicate action "${act1}" in ${
                 commandWithLineNumber(command)
             }`;
         }

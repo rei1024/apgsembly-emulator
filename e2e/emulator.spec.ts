@@ -142,7 +142,7 @@ test.describe("Emulator", () => {
         await clickReset(page);
         await assertError(
             page,
-            '- Actions "INC U1" and "TDEC U1" use same component in "A0; ZZ; A1; INC U1, TDEC U1" at line 3',
+            '- Actions "INC U1" and "TDEC U1" use the same component in "A0; ZZ; A1; INC U1, TDEC U1" at line 3',
         );
     });
 

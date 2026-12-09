@@ -10,7 +10,7 @@ import { internalError } from "../internalError.js";
  */
 const addLineNumberTwo = (command1, command2) => {
     if (command1.line !== undefined && command2?.line !== undefined) {
-        return ` at line ${command1.line} and ${command2.line}`;
+        return ` at lines ${command1.line} and ${command2.line}`;
     } else {
         return "";
     }
@@ -32,7 +32,7 @@ export const validateZAndNZ = (commands) => {
      * @param {Command | undefined} [c2]
      */
     const errMsg = (c1, c2) =>
-        `Need Z line followed by NZ line in "${c1.pretty()}"${
+        `A Z line must be followed by an NZ line in "${c1.pretty()}"${
             addLineNumberTwo(c1, c2)
         }`;
 

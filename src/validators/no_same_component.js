@@ -30,7 +30,7 @@ export const validateNoSameComponentCommand = (command) => {
         for (let j = i + 1; j < len; j++) {
             const b = actions[j] ?? internalError();
             if (a.isSameComponent(b)) {
-                return `Actions "${a.pretty()}" and "${b.pretty()}" use same component in ${
+                return `Actions "${a.pretty()}" and "${b.pretty()}" use the same component in ${
                     commandWithLineNumber(command)
                 }`;
             }

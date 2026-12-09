@@ -14,7 +14,7 @@ import {
  */
 export const validateNextStateIsNotINITIALCommand = (command) => {
     if (command.nextState === INITIAL_STATE_NAME) {
-        return `Return to initial state in ${commandWithLineNumber(command)}`;
+        return `Cannot return to the INITIAL state in ${commandWithLineNumber(command)}`;
     }
     return undefined;
 };

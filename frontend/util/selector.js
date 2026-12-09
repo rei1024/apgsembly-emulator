@@ -9,7 +9,7 @@ export const $type = (selector, klass) => {
     const el = document.querySelector(selector);
 
     if (el == null) {
-        throw Error(`can't found a element for "${selector}"`);
+        throw Error(`Cannot find an element for "${selector}"`);
     }
 
     if (el instanceof klass) {

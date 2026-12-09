@@ -439,7 +439,7 @@ A_1; *; A_1; OUTPUT 1, NOP
 #DEFINE template1
 #ENDDEF
         `);
-    assertEquals(program, `#DEFINE duplicate template name #DEFINE template1`);
+    assertEquals(program, `Duplicate template name in #DEFINE: #DEFINE template1`);
 });
 
 test("Machine exec opt", () => {

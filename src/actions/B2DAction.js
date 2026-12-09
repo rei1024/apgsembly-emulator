@@ -149,7 +149,7 @@ export class B2DAction extends Action {
         const op = this.op;
         if (this.kind === B2D_KIND_PRINTER) {
             if (op === B2D_READ) {
-                throw new Error("PRINTER component cannot READ");
+                throw new Error("The PRINTER component does not support READ");
             }
             if (op === B2D_SET && this.axis === B2D_B2D) {
                 return "PRINT";

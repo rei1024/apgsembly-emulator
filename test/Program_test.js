@@ -178,9 +178,9 @@ test("Program duplicated actions", () => {
     assertEquals(
         errorMessage,
         [
-            `Duplicated actions "NOP" in "INITIAL; ZZ; A0; NOP, NOP" at line 2`,
-            `Does not contain exactly one action that returns a value in "INITIAL; ZZ; A0; NOP, NOP": Actions that produce value are "NOP", "NOP" at line 2`,
-            `Actions "NOP" and "NOP" use same component in "INITIAL; ZZ; A0; NOP, NOP" at line 2`,
+            `Duplicate action "NOP" in "INITIAL; ZZ; A0; NOP, NOP" at line 2`,
+            `Does not contain exactly one action that returns a value in "INITIAL; ZZ; A0; NOP, NOP": Actions that return a value are "NOP", "NOP" at line 2`,
+            `Actions "NOP" and "NOP" use the same component in "INITIAL; ZZ; A0; NOP, NOP" at line 2`,
         ].join("\n"),
     );
 });
@@ -204,7 +204,7 @@ test("Program return one value", () => {
     assertEquals(
         errorMessage,
         "Does not contain exactly one action that returns a value in" +
-            ' "INITIAL; ZZ; A0; NOP, TDEC U0": Actions that produce value are "NOP", "TDEC U0"' +
+            ' "INITIAL; ZZ; A0; NOP, TDEC U0": Actions that return a value are "NOP", "TDEC U0"' +
             " at line 2",
     );
 });
@@ -216,7 +216,7 @@ test("Program same component actions U", () => {
     const errorMessage = parseProgramExpectError(src);
     assertEquals(
         errorMessage,
-        `Actions "INC U0" and "TDEC U0" use same component in ` +
+        `Actions "INC U0" and "TDEC U0" use the same component in ` +
             `"INITIAL; ZZ; A0; INC U0, TDEC U0" at line 2`,
     );
 });
@@ -228,7 +228,7 @@ test("Program same component actions SUB", () => {
     const errorMessage = parseProgramExpectError(src);
     assertEquals(
         errorMessage,
-        `Actions "SUB A1" and "SUB B0" use same component in ` +
+        `Actions "SUB A1" and "SUB B0" use the same component in ` +
             `"INITIAL; ZZ; A0; SUB A1, SUB B0" at line 2`,
     );
 });
@@ -241,7 +241,7 @@ test("Program same component actions B", () => {
     assertEquals(
         errorMessage,
         `Actions "INC B0" and "TDEC B0"` +
-            ` use same component in "INITIAL; ZZ; A0; INC B0, TDEC B0" at line 2`,
+            ` use the same component in "INITIAL; ZZ; A0; INC B0, TDEC B0" at line 2`,
     );
 });
 
@@ -252,7 +252,7 @@ test("Program same component actions OUTPUT", () => {
     const errorMessage = parseProgramExpectError(src);
     assertEquals(
         errorMessage,
-        `Actions "OUTPUT 1" and "OUTPUT 2" use same component in ` +
+        `Actions "OUTPUT 1" and "OUTPUT 2" use the same component in ` +
             `"INITIAL; ZZ; A0; OUTPUT 1, NOP, OUTPUT 2" at line 2`,
     );
 });
@@ -265,7 +265,7 @@ test("Program Z and NZ", () => {
     const errorMessage = parseProgramExpectError(src);
     assertEquals(
         errorMessage,
-        `Need Z line followed by NZ line in "ID1; Z;  ID1; HALT_OUT"`,
+        `A Z line must be followed by an NZ line in "ID1; Z;  ID1; HALT_OUT"`,
     );
 });
 
@@ -277,7 +277,7 @@ test("Program Z and NZ 2", () => {
     const errorMessage = parseProgramExpectError(src);
     assertEquals(
         errorMessage,
-        `Need Z line followed by NZ line in "INITIAL; ZZ; ID1; TDEC U0" at line 2 and 4`,
+        `A Z line must be followed by an NZ line in "INITIAL; ZZ; ID1; TDEC U0" at lines 2 and 4`,
     );
 });
 
@@ -303,7 +303,7 @@ ID0; ZZ; ID0; NOP
         errorMessage,
         "Does not contain exactly one action that returns a value in " +
             '"INITIAL; ZZ; ID0; NOP, TDEC U0": ' +
-            'Actions that produce value are "NOP", "TDEC U0"' +
+            'Actions that return a value are "NOP", "TDEC U0"' +
             " at line 2",
     );
 });
@@ -319,7 +319,7 @@ INITIAL; ZZ; INITIAL; NOP
 
     assertEquals(
         errorMessage,
-        'Return to initial state in "INITIAL; ZZ; INITIAL; NOP" at line 2',
+        'Cannot return to the INITIAL state in "INITIAL; ZZ; INITIAL; NOP" at line 2',
     );
 });
 

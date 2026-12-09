@@ -22,7 +22,7 @@ export const validateActionReturnOnceCommand = (command) => {
     } else if (valueReturnActions.length === 0) {
         return `Does not return a value in ${commandWithLineNumber(command)}`;
     } else {
-        return `Does not contain exactly one action that returns a value in "${command.pretty()}": Actions that produce value are ${
+        return `Does not contain exactly one action that returns a value in "${command.pretty()}": Actions that return a value are ${
             valueReturnActions.map((x) => `"${x.pretty()}"`).join(", ")
         }${addLineNumber(command)}`;
     }

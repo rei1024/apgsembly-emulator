@@ -90,7 +90,7 @@ export class StatsUI {
 
         if (enableBinaryOptimization) {
             this.#$statsModalMessage.textContent =
-                "Binary optimization is enabled. The number of states may be smaller than expected.";
+                "Binary optimization is enabled. State execution counts may be inaccurate.";
             this.#$statsModalMessage.style.color = "#dc3545";
         } else {
             this.#$statsModalMessage.textContent = "";

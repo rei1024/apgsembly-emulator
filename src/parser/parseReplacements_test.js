@@ -41,6 +41,6 @@ test("parseReplacements 3", () => {
 test("parseReplacements error", () => {
     assertEquals(
         parseReplacements("{ x = 2", undefined, "_", "#DEFINE"),
-        `Invalid line "_". #DEFINE replacements does not end with "}"`,
+        `Invalid line "_". #DEFINE replacements must end with "}"`,
     );
 });
